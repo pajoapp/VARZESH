@@ -1,0 +1,1527 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>سامانه جامع ورزش و جوانان استان</title>
+<link href="https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/Vazirmatn-font-face.css" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<style>
+:root{
+  --bg-0:#060a14; --bg-1:#0a1220; --bg-2:#0f1a2e; --panel:#0f1a2e; --panel-2:#152542;
+  --line:#1f3457; --line-2:#2a4570;
+  --txt:#e8f0ff; --txt-2:#b8c7e0; --muted:#7089b0;
+  --cyan:#00e5ff; --mint:#00ffaa; --gold:#ffcb47; --amber:#ff9e2c;
+  --crimson:#ff3b6b; --violet:#a78bfa;
+  --grad-1:linear-gradient(135deg,#00e5ff 0%,#0088ff 100%);
+  --grad-2:linear-gradient(135deg,#00ffaa 0%,#00c98a 100%);
+  --grad-3:linear-gradient(135deg,#ffcb47 0%,#ff9e2c 100%);
+  --grad-4:linear-gradient(135deg,#a78bfa 0%,#7c5cff 100%);
+  --grad-danger:linear-gradient(135deg,#ff3b6b 0%,#c9184a 100%);
+  --radius:14px; --ease:cubic-bezier(.4,0,.2,1);
+}
+[data-theme="light"]{
+  --bg-0:#f0f4f8; --bg-1:#e8eef6; --bg-2:#ffffff; --panel:#ffffff; --panel-2:#f8fafc;
+  --line:#d6e0ee; --line-2:#b8c7de; --txt:#0a1220; --txt-2:#3b4a63; --muted:#64748b;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Vazirmatn',Tahoma,sans-serif;background:var(--bg-0);color:var(--txt);
+  overflow:hidden;height:100vh;font-feature-settings:"ss01"}
+button{font-family:inherit;cursor:pointer;border:none;background:none;color:inherit}
+input,select,textarea{font-family:inherit}
+::-webkit-scrollbar{width:10px;height:10px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:var(--line);border-radius:99px;border:2px solid var(--bg-0)}
+::-webkit-scrollbar-thumb:hover{background:var(--line-2)}
+
+/* ============ LOGIN ============ */
+#login{position:fixed;inset:0;z-index:9999;display:grid;place-items:center;
+  background:radial-gradient(1200px 800px at 15% 15%,rgba(0,229,255,.18),transparent 55%),
+    radial-gradient(1000px 700px at 85% 85%,rgba(167,139,250,.18),transparent 55%),#03060d;
+  transition:opacity .4s var(--ease)}
+#login.hide{opacity:0;pointer-events:none}
+.login-shell{width:min(1000px,95vw);display:grid;grid-template-columns:1.15fr 1fr;
+  background:rgba(15,26,46,.85);backdrop-filter:blur(24px);
+  border:1px solid rgba(0,229,255,.2);border-radius:26px;overflow:hidden;
+  box-shadow:0 40px 100px rgba(0,0,0,.7),0 0 60px rgba(0,229,255,.15);
+  animation:loginIn .6s var(--ease)}
+@keyframes loginIn{from{opacity:0;transform:translateY(20px) scale(.98)}to{opacity:1;transform:translateY(0) scale(1)}}
+.login-hero{padding:48px 40px;position:relative;overflow:hidden;
+  display:flex;flex-direction:column;justify-content:space-between}
+.login-hero::before{content:'';position:absolute;inset:0;
+  background:radial-gradient(400px 400px at 20% 20%,rgba(0,229,255,.25),transparent 70%),
+    radial-gradient(300px 300px at 80% 80%,rgba(0,255,170,.2),transparent 70%);pointer-events:none}
+.login-hero > *{position:relative;z-index:1}
+.hero-badge{display:inline-flex;align-items:center;gap:8px;padding:6px 14px;
+  border-radius:999px;font-size:12px;background:rgba(0,229,255,.12);
+  border:1px solid rgba(0,229,255,.3);color:var(--cyan);font-weight:600;width:fit-content}
+.hero-badge i{width:6px;height:6px;border-radius:50%;background:var(--cyan);
+  box-shadow:0 0 10px var(--cyan);animation:pulse 1.5s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.3}}
+.hero-title{font-size:32px;font-weight:900;line-height:1.35;margin-top:24px}
+.hero-title b{background:var(--grad-1);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.hero-desc{color:var(--txt-2);font-size:14px;line-height:2;margin-top:16px;max-width:380px}
+.role-cards{margin-top:24px;display:flex;flex-direction:column;gap:10px}
+.role-card{padding:14px 16px;border-radius:12px;background:rgba(10,18,32,.6);
+  border:1px solid rgba(0,229,255,.15);display:flex;gap:12px;align-items:center}
+.role-card .rc-ico{width:40px;height:40px;border-radius:10px;display:grid;
+  place-items:center;font-size:18px;flex-shrink:0}
+.role-card.c1 .rc-ico{background:rgba(0,229,255,.15);color:var(--cyan)}
+.role-card.c2 .rc-ico{background:rgba(255,203,71,.15);color:var(--gold)}
+.role-card.c3 .rc-ico{background:rgba(0,255,170,.15);color:var(--mint)}
+.role-card .rc-txt b{display:block;font-size:13px;margin-bottom:2px}
+.role-card .rc-txt small{font-size:11px;color:var(--muted)}
+.login-form{padding:48px 40px;background:rgba(6,10,20,.5);
+  display:flex;flex-direction:column;justify-content:center}
+.login-form h2{font-size:22px;margin-bottom:8px}
+.login-form .sub{color:var(--muted);font-size:13px;margin-bottom:24px}
+.field{margin-bottom:14px}
+.field label{display:block;font-size:12px;color:var(--txt-2);margin-bottom:6px;font-weight:600}
+.field input,.field select{
+  width:100%;padding:12px 14px;border-radius:11px;background:rgba(10,18,32,.9);
+  border:1px solid var(--line);color:var(--txt);font-size:13.5px;outline:none;transition:.2s}
+.field input:focus,.field select:focus{border-color:var(--cyan);
+  box-shadow:0 0 0 4px rgba(0,229,255,.12)}
+.field select{cursor:pointer}
+.btn-login{margin-top:10px;padding:13px;border-radius:11px;background:var(--grad-1);
+  color:#001526;font-weight:800;font-size:14.5px;transition:.25s;
+  box-shadow:0 8px 24px rgba(0,229,255,.35)}
+.btn-login:hover{transform:translateY(-2px);box-shadow:0 12px 32px rgba(0,229,255,.5)}
+.login-foot{margin-top:14px;text-align:center;font-size:11.5px;color:var(--muted);
+  padding:10px;background:rgba(0,229,255,.06);border-radius:8px;line-height:1.9}
+
+/* ============ APP SHELL ============ */
+#app{display:none;height:100vh}
+#app.show{display:grid;grid-template-columns:250px 1fr;grid-template-rows:62px 1fr;
+  grid-template-areas:"sidebar topbar" "sidebar main"}
+.sidebar{grid-area:sidebar;background:var(--bg-1);border-left:1px solid var(--line);
+  display:flex;flex-direction:column;overflow:hidden;position:relative}
+.sidebar::before{content:'';position:absolute;top:0;left:0;right:0;height:180px;
+  background:radial-gradient(circle at top left,rgba(0,229,255,.12),transparent 70%);pointer-events:none}
+.brand{padding:16px 18px;display:flex;align-items:center;gap:11px;
+  border-bottom:1px solid var(--line);position:relative}
+.brand-logo{width:38px;height:38px;border-radius:10px;display:grid;place-items:center;
+  font-size:19px;box-shadow:0 4px 16px rgba(0,229,255,.4)}
+.brand-logo.role-a{background:var(--grad-1)}
+.brand-logo.role-b{background:var(--grad-3);box-shadow:0 4px 16px rgba(255,203,71,.4)}
+.brand-logo.role-c{background:var(--grad-2);box-shadow:0 4px 16px rgba(0,255,170,.4)}
+.brand-text b{display:block;font-size:13px;font-weight:800}
+.brand-text small{display:block;font-size:10.5px;color:var(--muted);margin-top:1px}
+.nav{flex:1;overflow-y:auto;padding:12px 10px}
+.nav-group-title{font-size:10px;font-weight:700;color:var(--muted);
+  padding:10px 12px 6px;letter-spacing:.6px;text-transform:uppercase}
+.nav-item{display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:9px;
+  font-size:13px;color:var(--txt-2);cursor:pointer;transition:.18s;margin-bottom:2px;
+  position:relative}
+.nav-item:hover{background:var(--panel-2);color:var(--txt)}
+.nav-item.active{background:linear-gradient(90deg,rgba(0,229,255,.18),rgba(0,229,255,.02));
+  color:var(--cyan);font-weight:700}
+.nav-item.active::before{content:'';position:absolute;right:0;top:20%;bottom:20%;
+  width:3px;background:var(--cyan);border-radius:3px;box-shadow:0 0 10px var(--cyan)}
+.nav-ico{font-size:15px;width:20px;text-align:center}
+.nav-item .badge{margin-right:auto;font-size:10px;font-weight:700;
+  background:var(--grad-danger);color:#fff;padding:2px 7px;border-radius:99px;min-width:20px;text-align:center}
+.nav-item .badge.gold{background:var(--grad-3);color:#2a1a00}
+.sidebar-foot{padding:12px;border-top:1px solid var(--line)}
+.user-mini{display:flex;align-items:center;gap:9px;padding:9px;border-radius:11px;background:var(--panel-2)}
+.user-mini .av{width:34px;height:34px;border-radius:9px;display:grid;place-items:center;
+  font-weight:800;font-size:13px;flex-shrink:0}
+.user-mini .av.role-a{background:var(--grad-1);color:#001526}
+.user-mini .av.role-b{background:var(--grad-3);color:#2a1a00}
+.user-mini .av.role-c{background:var(--grad-2);color:#001a10}
+.user-mini .info{flex:1;min-width:0}
+.user-mini .info b{display:block;font-size:12px;font-weight:700;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.user-mini .info small{display:block;font-size:10px;color:var(--muted)}
+.topbar{grid-area:topbar;background:var(--bg-1);border-bottom:1px solid var(--line);
+  display:flex;align-items:center;padding:0 20px;gap:14px;position:relative;z-index:50}
+.page-info{flex:1;min-width:0}
+.page-info h1{font-size:16px;font-weight:800}
+.page-info small{font-size:11px;color:var(--muted);display:block;margin-top:1px}
+.role-badge{padding:6px 12px;border-radius:99px;font-size:11.5px;font-weight:700;
+  display:inline-flex;align-items:center;gap:6px}
+.role-badge.a{background:rgba(0,229,255,.14);color:var(--cyan);border:1px solid rgba(0,229,255,.3)}
+.role-badge.b{background:rgba(255,203,71,.14);color:var(--gold);border:1px solid rgba(255,203,71,.3)}
+.role-badge.c{background:rgba(0,255,170,.14);color:var(--mint);border:1px solid rgba(0,255,170,.3)}
+.topbar-actions{display:flex;align-items:center;gap:8px}
+.tb-btn{width:36px;height:36px;border-radius:9px;background:var(--bg-2);
+  border:1px solid var(--line);display:grid;place-items:center;font-size:14px;transition:.2s;position:relative}
+.tb-btn:hover{border-color:var(--cyan);color:var(--cyan)}
+.tb-btn .dot{position:absolute;top:6px;left:6px;width:7px;height:7px;
+  background:var(--crimson);border-radius:50%;box-shadow:0 0 8px var(--crimson)}
+.main{grid-area:main;overflow-y:auto;padding:20px;
+  background:radial-gradient(900px 500px at 90% -10%,rgba(0,229,255,.06),transparent 55%),
+    radial-gradient(700px 400px at -5% 110%,rgba(167,139,250,.06),transparent 55%),var(--bg-0)}
+.page{animation:pageIn .35s var(--ease)}
+@keyframes pageIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+
+/* Widgets */
+.kpi-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px;margin-bottom:16px}
+.kpi{background:linear-gradient(160deg,var(--panel),var(--panel-2));
+  border:1px solid var(--line);border-radius:var(--radius);padding:16px;
+  position:relative;overflow:hidden;transition:.25s}
+.kpi::before{content:'';position:absolute;top:0;right:0;left:0;height:2px;
+  background:var(--grad-1);opacity:.6;transition:.3s}
+.kpi.g::before{background:var(--grad-2)}
+.kpi.o::before{background:var(--grad-3)}
+.kpi.p::before{background:var(--grad-4)}
+.kpi:hover{transform:translateY(-3px);border-color:var(--line-2)}
+.kpi-head{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:10px}
+.kpi-ico{width:38px;height:38px;border-radius:10px;display:grid;place-items:center;
+  font-size:17px;background:rgba(0,229,255,.12);color:var(--cyan)}
+.kpi.g .kpi-ico{background:rgba(0,255,170,.12);color:var(--mint)}
+.kpi.o .kpi-ico{background:rgba(255,203,71,.12);color:var(--gold)}
+.kpi.p .kpi-ico{background:rgba(167,139,250,.12);color:var(--violet)}
+.kpi-trend{font-size:10.5px;font-weight:700;padding:3px 8px;border-radius:99px;
+  display:inline-flex;align-items:center;gap:3px}
+.kpi-trend.up{background:rgba(0,255,170,.14);color:var(--mint)}
+.kpi-trend.down{background:rgba(255,59,107,.14);color:var(--crimson)}
+.kpi-label{font-size:11.5px;color:var(--muted);margin-bottom:3px}
+.kpi-value{font-size:24px;font-weight:900;letter-spacing:-.5px;font-variant-numeric:tabular-nums}
+.panel{background:var(--panel);border:1px solid var(--line);
+  border-radius:var(--radius);padding:16px}
+.panel-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+.panel-head h3{font-size:14px;font-weight:700;display:flex;align-items:center;gap:7px}
+.panel-head small{font-size:11px;color:var(--muted)}
+.panel-actions{display:flex;gap:6px}
+.mini-btn{padding:5px 10px;border-radius:7px;font-size:11px;font-weight:600;
+  background:var(--bg-2);border:1px solid var(--line);color:var(--txt-2);transition:.2s}
+.mini-btn:hover{border-color:var(--cyan);color:var(--cyan)}
+.mini-btn.active{background:rgba(0,229,255,.14);border-color:var(--cyan);color:var(--cyan)}
+.mini-btn.gold{background:rgba(255,203,71,.14);border-color:var(--gold);color:var(--gold)}
+.mini-btn.danger{background:rgba(255,59,107,.14);border-color:var(--crimson);color:var(--crimson)}
+.mini-btn.mint{background:rgba(0,255,170,.14);border-color:var(--mint);color:var(--mint)}
+.grid-2{display:grid;grid-template-columns:1.5fr 1fr;gap:14px;margin-bottom:14px}
+.grid-3{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:14px}
+.chart-wrap{position:relative;height:270px}
+@media(max-width:1200px){.grid-2{grid-template-columns:1fr}.grid-3{grid-template-columns:1fr 1fr}}
+@media(max-width:900px){#app.show{grid-template-columns:1fr;grid-template-rows:62px 1fr;
+    grid-template-areas:"topbar" "main"}
+  .sidebar{display:none}.grid-3{grid-template-columns:1fr}
+  .login-shell{grid-template-columns:1fr}.login-hero{display:none}}
+
+/* Table */
+.tbl-wrap{overflow-x:auto;border-radius:10px;border:1px solid var(--line)}
+table{width:100%;border-collapse:collapse;font-size:12.5px}
+thead{background:var(--bg-2)}
+th{text-align:right;padding:11px 12px;font-size:11px;font-weight:700;
+  color:var(--muted);letter-spacing:.3px;text-transform:uppercase;
+  border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:11px 12px;border-bottom:1px solid rgba(31,52,87,.5)}
+tbody tr{transition:.15s}
+tbody tr:hover{background:rgba(0,229,255,.04)}
+tbody tr:last-child td{border-bottom:none}
+.tag{padding:3px 9px;border-radius:99px;font-size:10.5px;font-weight:700;
+  display:inline-flex;align-items:center;gap:4px;white-space:nowrap}
+.tag.ok{background:rgba(0,255,170,.14);color:var(--mint)}
+.tag.warn{background:rgba(255,158,44,.14);color:var(--amber)}
+.tag.bad{background:rgba(255,59,107,.14);color:var(--crimson)}
+.tag.info{background:rgba(0,229,255,.14);color:var(--cyan)}
+.tag.gold{background:rgba(255,203,71,.14);color:var(--gold)}
+.tag.violet{background:rgba(167,139,250,.14);color:var(--violet)}
+.tag.pending{background:rgba(255,203,71,.14);color:var(--gold);
+  animation:blink 2s infinite}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.6}}
+.tag::before{content:'';width:5px;height:5px;border-radius:50%;background:currentColor}
+.row-actions{display:flex;gap:5px;justify-content:flex-end}
+.act-btn{width:28px;height:28px;border-radius:7px;background:var(--bg-2);
+  border:1px solid var(--line);display:grid;place-items:center;font-size:12px;transition:.18s}
+.act-btn:hover{border-color:var(--cyan);color:var(--cyan)}
+
+/* Filter bar */
+.filter-bar{display:flex;gap:9px;flex-wrap:wrap;margin-bottom:14px;padding:11px;
+  background:var(--panel);border:1px solid var(--line);border-radius:var(--radius)}
+.filter-bar select,.filter-bar input{padding:8px 12px;border-radius:9px;
+  background:var(--bg-2);border:1px solid var(--line);color:var(--txt);
+  font-size:12px;outline:none;transition:.2s;cursor:pointer}
+.filter-bar select:focus,.filter-bar input:focus{border-color:var(--cyan)}
+.filter-bar .grow{flex:1;min-width:150px}
+
+/* Form */
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.form-grid .full{grid-column:1/-1}
+.form-field label{display:block;font-size:12px;color:var(--txt-2);
+  margin-bottom:5px;font-weight:600}
+.form-field input,.form-field select,.form-field textarea{
+  width:100%;padding:10px 12px;border-radius:9px;background:var(--bg-2);
+  border:1px solid var(--line);color:var(--txt);font-size:13px;outline:none;transition:.2s}
+.form-field input:focus,.form-field select:focus,.form-field textarea:focus{
+  border-color:var(--cyan);box-shadow:0 0 0 3px rgba(0,229,255,.1)}
+.form-field textarea{resize:vertical;min-height:80px}
+.form-actions{display:flex;gap:10px;margin-top:16px;padding-top:16px;border-top:1px solid var(--line)}
+.btn{padding:10px 20px;border-radius:9px;font-size:13px;font-weight:700;transition:.2s;
+  display:inline-flex;align-items:center;gap:6px}
+.btn-primary{background:var(--grad-1);color:#001526;box-shadow:0 6px 18px rgba(0,229,255,.3)}
+.btn-primary:hover{transform:translateY(-1px);box-shadow:0 8px 24px rgba(0,229,255,.45)}
+.btn-mint{background:var(--grad-2);color:#001a10}
+.btn-gold{background:var(--grad-3);color:#2a1a00}
+.btn-danger{background:var(--grad-danger);color:#fff}
+.btn-ghost{background:var(--bg-2);border:1px solid var(--line);color:var(--txt-2)}
+.btn-ghost:hover{border-color:var(--cyan);color:var(--cyan)}
+
+/* Alert feed */
+.alert-feed{display:flex;flex-direction:column;gap:9px}
+.alert-item{display:flex;gap:11px;padding:12px 13px;border-radius:11px;
+  background:var(--bg-2);border:1px solid var(--line);transition:.2s;cursor:pointer}
+.alert-item:hover{border-color:var(--line-2);transform:translateX(-3px)}
+.alert-item .indicator{width:4px;border-radius:99px;flex-shrink:0}
+.alert-item.red .indicator{background:var(--grad-danger);box-shadow:0 0 10px var(--crimson)}
+.alert-item.orange .indicator{background:var(--grad-3);box-shadow:0 0 10px var(--amber)}
+.alert-item.blue .indicator{background:var(--grad-1);box-shadow:0 0 10px var(--cyan)}
+.alert-item .body{flex:1;min-width:0}
+.alert-item .title{font-size:12px;font-weight:700;margin-bottom:2px}
+.alert-item .msg{font-size:11.5px;color:var(--txt-2);line-height:1.7}
+.alert-item .meta{font-size:10px;color:var(--muted);margin-top:4px;display:flex;gap:9px}
+
+/* Progress bar */
+.bar-item{margin-bottom:12px}
+.bar-item .lbl{display:flex;justify-content:space-between;font-size:12px;margin-bottom:5px}
+.bar-item .lbl span:last-child{color:var(--muted);font-size:11px}
+.bar{height:7px;border-radius:99px;background:var(--bg-2);overflow:hidden}
+.bar > i{display:block;height:100%;border-radius:99px;background:var(--grad-1);transition:width .8s}
+.bar.g > i{background:var(--grad-2)}
+.bar.o > i{background:var(--grad-3)}
+
+/* Modal */
+.modal-bg{position:fixed;inset:0;background:rgba(0,0,0,.75);backdrop-filter:blur(6px);
+  z-index:800;display:none;align-items:center;justify-content:center;padding:20px}
+.modal-bg.show{display:flex;animation:fadeIn .25s}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+.modal{width:min(640px,100%);background:var(--panel);border:1px solid var(--line);
+  border-radius:16px;padding:22px;max-height:90vh;overflow-y:auto;
+  animation:modalIn .35s var(--ease);box-shadow:0 20px 60px rgba(0,0,0,.6)}
+@keyframes modalIn{from{opacity:0;transform:scale(.95) translateY(10px)}
+  to{opacity:1;transform:scale(1) translateY(0)}}
+.modal h3{font-size:16px;margin-bottom:14px}
+.modal-row{display:flex;justify-content:space-between;padding:10px 0;
+  border-bottom:1px solid var(--line);font-size:12.5px}
+.modal-row:last-of-type{border-bottom:none}
+.modal-row span:first-child{color:var(--muted)}
+.modal-row span:last-child{font-weight:600;text-align:left;max-width:60%}
+.modal-close{margin-top:16px;width:100%;padding:11px;border-radius:10px;
+  background:var(--bg-2);border:1px solid var(--line);color:var(--txt);
+  font-weight:600;transition:.2s}
+.modal-close:hover{background:var(--line)}
+
+/* Toast */
+.toast-wrap{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);
+  z-index:9999;display:flex;flex-direction:column;gap:8px;pointer-events:none}
+.toast{padding:11px 20px;border-radius:11px;background:var(--panel);
+  border:1px solid var(--cyan);color:var(--txt);font-size:12.5px;font-weight:600;
+  box-shadow:0 10px 30px rgba(0,229,255,.25);animation:toastIn .35s var(--ease);
+  pointer-events:auto;display:flex;align-items:center;gap:9px;max-width:400px}
+.toast.err{border-color:var(--crimson);box-shadow:0 10px 30px rgba(255,59,107,.25)}
+.toast.success{border-color:var(--mint);box-shadow:0 10px 30px rgba(0,255,170,.25)}
+@keyframes toastIn{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:translateY(0)}}
+
+/* Empty */
+.empty{text-align:center;padding:40px 20px;color:var(--muted)}
+.empty .ico{font-size:38px;margin-bottom:10px;opacity:.4}
+.empty p{font-size:13px}
+
+/* Steps / Timeline */
+.timeline{display:flex;flex-direction:column;gap:0;padding:4px 0}
+.tl-item{display:flex;gap:14px;padding-bottom:20px;position:relative}
+.tl-item::before{content:'';position:absolute;right:14px;top:32px;bottom:0;
+  width:2px;background:var(--line)}
+.tl-item:last-child::before{display:none}
+.tl-dot{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;
+  font-size:13px;flex-shrink:0;position:relative;z-index:1}
+.tl-dot.done{background:rgba(0,255,170,.15);color:var(--mint);border:2px solid var(--mint)}
+.tl-dot.active{background:rgba(255,203,71,.15);color:var(--gold);
+  border:2px solid var(--gold);animation:pulse 1.5s infinite}
+.tl-dot.wait{background:var(--bg-2);color:var(--muted);border:2px solid var(--line)}
+.tl-body{flex:1;padding-top:3px}
+.tl-body b{font-size:13px;display:block;margin-bottom:3px}
+.tl-body small{font-size:11.5px;color:var(--muted);line-height:1.7;display:block}
+.tl-body .tl-time{font-size:10.5px;color:var(--muted);margin-top:4px}
+
+/* Tabs */
+.tabs{display:flex;gap:4px;background:var(--bg-2);padding:4px;border-radius:10px;
+  margin-bottom:14px;width:fit-content;border:1px solid var(--line)}
+.tab{padding:7px 16px;border-radius:7px;font-size:12.5px;font-weight:600;
+  color:var(--txt-2);cursor:pointer;transition:.2s}
+.tab:hover{color:var(--txt)}
+.tab.active{background:var(--grad-1);color:#001526;box-shadow:0 4px 12px rgba(0,229,255,.3)}
+.tab .cnt{font-size:10.5px;opacity:.8;margin-right:4px}
+
+/* Stepper */
+.stepper{display:flex;gap:0;margin-bottom:20px;background:var(--panel);
+  padding:14px 20px;border-radius:12px;border:1px solid var(--line)}
+.step{flex:1;display:flex;align-items:center;gap:10px;position:relative}
+.step::after{content:'';position:absolute;left:0;right:30px;top:50%;height:1px;
+  background:var(--line);z-index:0}
+.step:last-child::after{display:none}
+.step-num{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;
+  font-size:12px;font-weight:800;background:var(--bg-2);border:2px solid var(--line);
+  color:var(--muted);position:relative;z-index:1}
+.step.done .step-num{background:var(--grad-2);border-color:var(--mint);color:#001a10}
+.step.active .step-num{background:var(--grad-3);border-color:var(--gold);color:#2a1a00;
+  box-shadow:0 0 15px rgba(255,203,71,.5)}
+.step-label{font-size:12px;font-weight:600;color:var(--muted);position:relative;z-index:1}
+.step.active .step-label{color:var(--gold)}
+.step.done .step-label{color:var(--mint)}
+</style>
+</head>
+<body>
+
+<!-- ============ LOGIN ============ -->
+<div id="login">
+  <div class="login-shell">
+    <div class="login-hero">
+      <div>
+        <div class="hero-badge"><i></i> سامانه جامع v3.0</div>
+        <h1 class="hero-title">سامانه جامع<br><b>ورزش و جوانان استان</b></h1>
+        <p class="hero-desc">سه پنل تخصصی: ورود اطلاعات، نظارت و تأیید، داشبورد مدیریتی</p>
+        <div class="role-cards">
+          <div class="role-card c1">
+            <div class="rc-ico">👑</div>
+            <div class="rc-txt"><b>مدیر کل</b><small>داشبورد مدیریتی و تصمیم‌گیری</small></div>
+          </div>
+          <div class="role-card c2">
+            <div class="rc-ico">🛡️</div>
+            <div class="rc-txt"><b>کارشناس اداره کل</b><small>نظارت و تأیید داده‌ها</small></div>
+          </div>
+          <div class="role-card c3">
+            <div class="rc-ico">✍️</div>
+            <div class="rc-txt"><b>کارشناس هیئت/باشگاه</b><small>ورود اطلاعات</small></div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="login-form">
+      <h2>ورود به سامانه</h2>
+      <p class="sub">حساب کاربری خود را انتخاب کنید</p>
+      <div class="field">
+        <label>نقش کاربری</label>
+        <select id="loginRole">
+          <option value="admin">👑 مدیر کل</option>
+          <option value="reviewer">🛡️ کارشناس اداره کل (نظارت)</option>
+          <option value="operator">✍️ کارشناس هیئت/باشگاه (ورود اطلاعات)</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>نام کاربری</label>
+        <input type="text" id="loginUser" value="admin" placeholder="نام کاربری">
+      </div>
+      <div class="field">
+        <label>رمز عبور</label>
+        <input type="password" id="loginPass" value="1234" placeholder="رمز عبور">
+      </div>
+      <button class="btn-login" id="loginBtn">ورود به سامانه</button>
+      <div class="login-foot">
+        <b>دمو:</b> admin / reviewer / operator &nbsp;|&nbsp; رمز: 1234
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ============ APP ============ -->
+<div id="app">
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="brand-logo role-a" id="brandLogo">🏆</div>
+      <div class="brand-text">
+        <b>ورزش و جوانان</b>
+        <small id="brandRole">سامانه جامع</small>
+      </div>
+    </div>
+    <nav class="nav" id="nav"></nav>
+    <div class="sidebar-foot">
+      <div class="user-mini">
+        <div class="av role-a" id="userAv">م</div>
+        <div class="info">
+          <b id="userName">مدیر کل</b>
+          <small id="userRole">دسترسی کامل</small>
+        </div>
+      </div>
+      <button class="mini-btn" id="logoutBtn" style="width:100%;text-align:center;margin-top:8px">🚪 خروج</button>
+    </div>
+  </aside>
+
+  <header class="topbar">
+    <div class="page-info">
+      <h1 id="pageTitle">داشبورد</h1>
+      <small id="pageSubtitle">نمای کلی</small>
+    </div>
+    <span class="role-badge a" id="roleBadge">👑 مدیر کل</span>
+    <div class="topbar-actions">
+      <button class="tb-btn" id="themeBtn" title="تم">🌙</button>
+      <button class="tb-btn" id="refreshBtn" title="بروزرسانی">🔄</button>
+    </div>
+  </header>
+
+  <main class="main" id="main"></main>
+</div>
+
+<div class="modal-bg" id="modalBg"><div class="modal" id="modalContent"></div></div>
+<div class="toast-wrap" id="toastWrap"></div>
+
+<script>
+/* ============================================================
+   UTILS
+============================================================ */
+const $=(s,p=document)=>p.querySelector(s);
+const $$=(s,p=document)=>[...p.querySelectorAll(s)];
+const fmt=n=>Number(n).toLocaleString('fa-IR');
+const toast=(msg,type='')=>{
+  const w=$('#toastWrap');
+  const el=document.createElement('div');
+  el.className='toast '+type;
+  el.textContent=msg;
+  w.appendChild(el);
+  setTimeout(()=>{el.style.opacity='0';el.style.transform='translateY(20px)';
+    setTimeout(()=>el.remove(),300)},2600);
+};
+
+/* ============================================================
+   DATA LAYER
+============================================================ */
+const DATA={
+  users:{
+    admin:{name:'دکتر مرادی',role:'admin',label:'مدیر کل',initial:'م'},
+    reviewer:{name:'مهندس رضایی',role:'reviewer',label:'کارشناس اداره کل',initial:'ر'},
+    operator:{name:'آقای محمدی',role:'operator',label:'کارشناس هیئت فوتبال',initial:'م',city:'مرکزی',board:'هیئت فوتبال'},
+  },
+  // Submissions with workflow status: pending → approved / rejected
+  submissions:[
+    {id:1,type:'board_data',title:'ثبت آمار ماهانه هیئت فوتبال',submitter:'آقای محمدی',city:'مرکزی',
+     date:'1403/09/12',status:'pending',priority:'high',
+     payload:{athletes:12400,events:38,medals:21}},
+    {id:2,type:'club_license',title:'درخواست مجوز باشگاه پرسپولیس مرکزی',submitter:'آقای محمدی',city:'مرکزی',
+     date:'1403/09/11',status:'pending',priority:'normal',
+     payload:{type:'خصوصی',members:340}},
+    {id:3,type:'board_data',title:'ثبت آمار هیئت کشتی',submitter:'خانم کریمی',city:'مرکزی',
+     date:'1403/09/10',status:'approved',priority:'normal',reviewedBy:'مهندس رضایی',
+     payload:{athletes:3890,events:19,medals:32}},
+    {id:4,type:'board_data',title:'ثبت آمار هیئت تکواندو',submitter:'آقای رحیمی',city:'شمال',
+     date:'1403/08/28',status:'rejected',priority:'normal',reviewedBy:'مهندس رضایی',
+     reviewNote:'آمار ورزشکاران با سامانه بیمه مطابقت ندارد',payload:{athletes:2410}},
+    {id:5,type:'club_license',title:'مجوز باشگاه سپاهان جنوب',submitter:'خانم صادقی',city:'جنوب',
+     date:'1403/09/05',status:'pending',priority:'high',
+     payload:{type:'خصوصی',members:410}},
+  ],
+  boards:[
+    {name:'هیئت فوتبال',city:'مرکزی',athletes:12400,events:38,status:'ok',medal:21,lastUpdate:'1403/09/12'},
+    {name:'هیئت والیبال',city:'مرکزی',athletes:4120,events:22,status:'ok',medal:14,lastUpdate:'1403/09/11'},
+    {name:'هیئت کشتی',city:'مرکزی',athletes:3890,events:19,status:'ok',medal:32,lastUpdate:'1403/09/10'},
+    {name:'هیئت تکواندو',city:'شمال',athletes:2410,events:14,status:'warn',medal:18,lastUpdate:'1403/08/28'},
+    {name:'هیئت بسکتبال',city:'جنوب',athletes:1850,events:11,status:'bad',medal:6,lastUpdate:'1403/08/15'},
+    {name:'هیئت شنا',city:'شرق',athletes:1320,events:9,status:'ok',medal:8,lastUpdate:'1403/09/09'},
+    {name:'هیئت دوومیدانی',city:'غرب',athletes:2100,events:16,status:'ok',medal:22,lastUpdate:'1403/09/12'},
+    {name:'هیئت رزمی',city:'مرکزی',athletes:3420,events:24,status:'ok',medal:19,lastUpdate:'1403/09/11'},
+  ],
+  clubs:[
+    {name:'باشگاه پرسپولیس مرکزی',city:'مرکزی',type:'خصوصی',license:'1403/09/12',status:'ok',members:340},
+    {name:'باشگاه استقلال شمال',city:'شمال',type:'خصوصی',license:'1403/09/10',status:'ok',members:280},
+    {name:'مجموعه ورزشی آزادی',city:'مرکزی',type:'دولتی',license:'1403/09/08',status:'ok',members:1200},
+    {name:'باشگاه سپاهان جنوب',city:'جنوب',type:'خصوصی',license:'1403/09/05',status:'warn',members:410},
+    {name:'باشگاه فولاد شرق',city:'شرق',type:'خصوصی',license:'1403/08/30',status:'bad',members:190},
+    {name:'مجموعه ورزشی غرب',city:'غرب',type:'دولتی',license:'1403/09/01',status:'ok',members:620},
+  ],
+  kpis:[
+    {ico:'🏅',label:'هیئت‌های ورزشی',value:48,trend:'+3',dir:'up',cls:''},
+    {ico:'🏢',label:'باشگاه‌های فعال',value:1247,trend:'+52',dir:'up',cls:'g'},
+    {ico:'👥',label:'ورزشکاران سازمان‌یافته',value:68420,trend:'+8.4%',dir:'up',cls:'o'},
+    {ico:'🥇',label:'مدال کشوری/بین‌المللی',value:127,trend:'+15',dir:'up',cls:'p'},
+  ],
+  months:['فروردین','اردیبهشت','خرداد','تیر','مرداد','شهریور','مهر','آبان'],
+  medalsData:[12,18,14,22,19,24,21,15],
+  boardChart:{
+    labels:['فوتبال','کشتی','رزمی','والیبال','دوومیدانی','تکواندو','شنا','بسکتبال'],
+    data:[12400,3890,3420,4120,2100,2410,1320,1850]
+  },
+  progress:[
+    {label:'اجرای بودجه عمرانی',pct:68,cls:''},
+    {label:'پوشش بیمه ورزشکاران',pct:82,cls:'g'},
+    {label:'تکمیل مجوز باشگاه‌ها',pct:74,cls:''},
+    {label:'برگزاری مجامع انتخاباتی',pct:55,cls:'o'},
+  ],
+  alerts:[
+    {type:'red',title:'هشدار انقضای مجوز',msg:'مجوز باشگاه فولاد شرق در ۲ روز آینده منقضی می‌شود',time:'۵ دقیقه پیش',source:'باشگاه‌ها'},
+    {type:'orange',title:'عدم بروزرسانی داده',msg:'هیئت بسکتبال جنوب ۲۷ روز است داده‌ای ثبت نکرده',time:'۱ ساعت پیش',source:'هیئت‌ها'},
+    {type:'blue',title:'در انتظار تأیید',msg:'۳ پرونده جدید در صف بررسی',time:'۲ ساعت پیش',source:'نظارت'},
+    {type:'red',title:'پروژه متوقف',msg:'پروژه استخر جنوب ۴۵ روز متوقف است',time:'۳ ساعت پیش',source:'عمرانی'},
+  ],
+  users_list:[
+    {name:'دکتر مرادی',role:'مدیر کل',access:'کامل',status:'ok'},
+    {name:'مهندس رضایی',role:'کارشناس اداره کل',access:'نظارت و تأیید',status:'ok'},
+    {name:'آقای محمدی',role:'کارشناس هیئت فوتبال',access:'ورود اطلاعات',status:'ok'},
+    {name:'خانم کریمی',role:'کارشناس هیئت کشتی',access:'ورود اطلاعات',status:'ok'},
+  ],
+};
+
+/* ============================================================
+   STATE
+============================================================ */
+const state={
+  user:null,
+  role:'admin',
+  page:'dashboard',
+  charts:{},
+  theme:'dark',
+  submissionFilter:'all',
+};
+
+/* ============================================================
+   RBAC — Role-Based Access Control
+============================================================ */
+const PERMS={
+  admin:{
+    label:'مدیر کل',
+    icon:'👑',
+    badgeClass:'a',
+    logoClass:'role-a',
+    pages:['dashboard','alerts','boards','clubs','champions','reports','admin'],
+    can:[
+      'view_all','view_reports','approve_final','manage_users',
+      'view_audit','export_data','view_dashboard_full',
+    ],
+  },
+  reviewer:{
+    label:'کارشناس اداره کل',
+    icon:'🛡️',
+    badgeClass:'b',
+    logoClass:'role-b',
+    pages:['dashboard','alerts','review','boards','clubs','reports'],
+    can:[
+      'view_assigned','review_submissions','approve_submission',
+      'reject_submission','request_changes','view_reports',
+    ],
+  },
+  operator:{
+    label:'کارشناس هیئت',
+    icon:'✍️',
+    badgeClass:'c',
+    logoClass:'role-c',
+    pages:['dashboard','submit','my-submissions','boards'],
+    can:[
+      'submit_data','edit_own','view_own_city','view_own_board',
+    ],
+  },
+};
+
+const can=(perm)=>PERMS[state.role]?.can.includes(perm);
+const canAccess=(page)=>PERMS[state.role]?.pages.includes(page);
+
+/* ============================================================
+   LOGIN
+============================================================ */
+$('#loginRole').addEventListener('change',e=>{
+  const u={'admin':'admin','reviewer':'reviewer','operator':'operator'}[e.target.value];
+  $('#loginUser').value=u;
+});
+
+$('#loginBtn').addEventListener('click',()=>{
+  const role=$('#loginRole').value;
+  const u=$('#loginUser').value.trim();
+  const p=$('#loginPass').value.trim();
+  if(!u||!p){toast('اطلاعات ورود را کامل کنید','err');return;}
+  state.role=role;
+  state.user=DATA.users[role];
+  $('#login').classList.add('hide');
+  setTimeout(()=>{
+    $('#login').style.display='none';
+    $('#app').classList.add('show');
+    // Update UI per role
+    const p=PERMS[role];
+    $('#userName').textContent=state.user.name;
+    $('#userRole').textContent=p.label;
+    $('#userAv').textContent=state.user.initial;
+    $('#userAv').className='av '+p.logoClass;
+    $('#brandLogo').className='brand-logo '+p.logoClass;
+    $('#brandLogo').textContent=p.icon;
+    $('#brandRole').textContent=p.label;
+    $('#roleBadge').textContent=p.icon+' '+p.label;
+    $('#roleBadge').className='role-badge '+p.badgeClass;
+    buildNav();
+    state.page='dashboard';
+    render('dashboard');
+  },400);
+});
+
+$('#logoutBtn').addEventListener('click',()=>{
+  $('#app').classList.remove('show');
+  $('#login').style.display='grid';
+  $('#login').classList.remove('hide');
+  state.user=null;
+  destroyCharts();
+});
+
+/* ============================================================
+   NAV — Filtered by role
+============================================================ */
+function buildNav(){
+  const allNav=[
+    {group:'مرور کلی',items:[
+      {id:'dashboard',ico:'📊',label:'داشبورد',roles:['admin','reviewer','operator']},
+      {id:'alerts',ico:'🔔',label:'هشدارها',badge:4,roles:['admin','reviewer']},
+    ]},
+    {group:'جریان کاری',items:[
+      {id:'submit',ico:'✍️',label:'ثبت داده جدید',roles:['operator']},
+      {id:'my-submissions',ico:'📤',label:'ارسالی‌های من',badge:2,roles:['operator']},
+      {id:'review',ico:'🛡️',label:'صف بررسی',badge:3,roles:['reviewer']},
+    ]},
+    {group:'نظارت عملیاتی',items:[
+      {id:'boards',ico:'🏅',label:'هیئت‌های ورزشی',roles:['admin','reviewer','operator']},
+      {id:'clubs',ico:'🏢',label:'باشگاه‌ها',roles:['admin','reviewer']},
+      {id:'champions',ico:'🥇',label:'ورزش قهرمانی',roles:['admin']},
+    ]},
+    {group:'مدیریت',items:[
+      {id:'reports',ico:'📄',label:'گزارش‌ها',roles:['admin','reviewer']},
+      {id:'admin',ico:'⚙️',label:'پنل مدیر',roles:['admin']},
+    ]},
+  ];
+  const nav=$('#nav');
+  nav.innerHTML=allNav.map(g=>{
+    const visible=g.items.filter(it=>it.roles.includes(state.role));
+    if(!visible.length)return '';
+    return `<div class="nav-group">
+      <div class="nav-group-title">${g.group}</div>
+      ${visible.map(it=>`
+        <div class="nav-item ${it.id===state.page?'active':''}" data-page="${it.id}">
+          <span class="nav-ico">${it.ico}</span>
+          <span>${it.label}</span>
+          ${it.badge?`<span class="badge">${it.badge}</span>`:''}
+        </div>
+      `).join('')}
+    </div>`;
+  }).join('');
+  $$('.nav-item',nav).forEach(el=>{
+    el.addEventListener('click',()=>{
+      const p=el.dataset.page;
+      if(!canAccess(p)){toast('شما به این بخش دسترسی ندارید','err');return;}
+      state.page=p;
+      $$('.nav-item').forEach(x=>x.classList.remove('active'));
+      el.classList.add('active');
+      render(p);
+    });
+  });
+}
+
+/* ============================================================
+   CHARTS DESTROY
+============================================================ */
+function destroyCharts(){
+  Object.values(state.charts).forEach(c=>{try{c.destroy()}catch(e){}});
+  state.charts={};
+}
+
+/* ============================================================
+   PAGE META
+============================================================ */
+const PAGE_META={
+  dashboard:['داشبورد','نمای کلی وضعیت'],
+  alerts:['هشدارها','تمام هشدارهای خودکار'],
+  submit:['ثبت داده جدید','ارسال داده برای بررسی'],
+  'my-submissions':['ارسالی‌های من','وضعیت درخواست‌های ارسالی'],
+  review:['صف بررسی','پرونده‌های در انتظار تأیید'],
+  boards:['هیئت‌های ورزشی','نظارت بر هیئت‌ها'],
+  clubs:['باشگاه‌ها و مجوزها','پایش باشگاه‌ها'],
+  champions:['ورزش قهرمانی','پایش مدال‌ها'],
+  reports:['گزارش‌ها','گزارش‌های سامانه'],
+  admin:['پنل مدیر','مدیریت کاربران و اتصالات'],
+};
+
+/* ============================================================
+   RENDER ROUTER
+============================================================ */
+function render(page){
+  if(!canAccess(page)){
+    $('#main').innerHTML=`<div class="page"><div class="empty">
+      <div class="ico">🔒</div><p>شما به این بخش دسترسی ندارید</p></div></div>`;
+    return;
+  }
+  destroyCharts();
+  const [title,sub]=PAGE_META[page]||['',''];
+  $('#pageTitle').textContent=title;
+  $('#pageSubtitle').textContent=sub;
+  const renderers={
+    dashboard:renderDashboard,
+    alerts:renderAlerts,
+    submit:renderSubmit,
+    'my-submissions':renderMySubmissions,
+    review:renderReview,
+    boards:renderBoards,
+    clubs:renderClubs,
+    champions:renderChampions,
+    reports:renderReports,
+    admin:renderAdmin,
+  };
+  $('#main').innerHTML=`<div class="page">${renderers[page]()}</div>`;
+  const inits={
+    dashboard:initDashboard,
+    champions:initChampions,
+    submit:bindSubmit,
+    review:bindReview,
+    boards:bindBoards,
+  };
+  if(inits[page])inits[page]();
+}
+
+/* ============================================================
+   DASHBOARD — Different per role
+============================================================ */
+function renderDashboard(){
+  if(state.role==='admin')return renderAdminDashboard();
+  if(state.role==='reviewer')return renderReviewerDashboard();
+  return renderOperatorDashboard();
+}
+
+/* ---- Admin Dashboard (executive view) ---- */
+function renderAdminDashboard(){
+  const kpis=DATA.kpis.map(k=>`
+    <div class="kpi ${k.cls}">
+      <div class="kpi-head">
+        <div class="kpi-ico">${k.ico}</div>
+        <span class="kpi-trend ${k.dir}">${k.dir==='up'?'▲':'▼'} ${k.trend}</span>
+      </div>
+      <div class="kpi-label">${k.label}</div>
+      <div class="kpi-value">${fmt(k.value)}</div>
+    </div>`).join('');
+
+  const alerts=DATA.alerts.slice(0,3).map(a=>`
+    <div class="alert-item ${a.type}">
+      <div class="indicator"></div>
+      <div class="body">
+        <div class="title">${a.title}</div>
+        <div class="msg">${a.msg}</div>
+        <div class="meta"><span>🏷️ ${a.source}</span><span>🕐 ${a.time}</span></div>
+      </div>
+    </div>`).join('');
+
+  const progress=DATA.progress.map(p=>`
+    <div class="bar-item">
+      <div class="lbl"><span>${p.label}</span><span>${p.pct}%</span></div>
+      <div class="bar ${p.cls}"><i style="width:${p.pct}%"></i></div>
+    </div>`).join('');
+
+  return `
+    <div class="grid-3" style="margin-bottom:16px">
+      <div class="panel" style="border-left:3px solid var(--gold)">
+        <div style="font-size:11px;color:var(--muted);margin-bottom:6px">📥 در انتظار تأیید</div>
+        <div style="font-size:28px;font-weight:900;color:var(--gold)">3</div>
+        <div style="font-size:11.5px;color:var(--muted);margin-top:4px">پرونده در صف بررسی</div>
+      </div>
+      <div class="panel" style="border-left:3px solid var(--mint)">
+        <div style="font-size:11px;color:var(--muted);margin-bottom:6px">✅ تأیید شده امروز</div>
+        <div style="font-size:28px;font-weight:900;color:var(--mint)">12</div>
+        <div style="font-size:11.5px;color:var(--muted);margin-top:4px">پرونده تأیید شده</div>
+      </div>
+      <div class="panel" style="border-left:3px solid var(--crimson)">
+        <div style="font-size:11px;color:var(--muted);margin-bottom:6px">↩️ بازگشت با اصلاحیه</div>
+        <div style="font-size:28px;font-weight:900;color:var(--crimson)">2</div>
+        <div style="font-size:11.5px;color:var(--muted);margin-top:4px">پرونده بازگشتی</div>
+      </div>
+    </div>
+
+    <div class="kpi-grid">${kpis}</div>
+
+    <div class="grid-2">
+      <div class="panel">
+        <div class="panel-head">
+          <h3>📈 روند مدال‌های استان</h3>
+          <small>۸ ماه اخیر</small>
+        </div>
+        <div class="chart-wrap"><canvas id="medalChart"></canvas></div>
+      </div>
+      <div class="panel">
+        <div class="panel-head"><h3>🔔 هشدارهای مهم</h3></div>
+        <div class="alert-feed">${alerts}</div>
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <div class="panel">
+        <div class="panel-head"><h3>🏅 ورزشکاران هر هیئت</h3></div>
+        <div class="chart-wrap"><canvas id="boardChart"></canvas></div>
+      </div>
+      <div class="panel">
+        <div class="panel-head"><h3>🎯 شاخص‌های کلیدی عملکرد</h3></div>
+        ${progress}
+      </div>
+    </div>
+  `;
+}
+
+/* ---- Reviewer Dashboard (operational queue) ---- */
+function renderReviewerDashboard(){
+  const pending=DATA.submissions.filter(s=>s.status==='pending');
+  const items=pending.slice(0,4).map(s=>`
+    <div class="alert-item ${s.priority==='high'?'red':'orange'}">
+      <div class="indicator"></div>
+      <div class="body">
+        <div class="title">${s.title}</div>
+        <div class="msg">ارسال‌کننده: ${s.submitter} • ${s.city}</div>
+        <div class="meta"><span>🕐 ${s.date}</span>
+          <span class="tag ${s.priority==='high'?'bad':'warn'}">${s.priority==='high'?'فوری':'عادی'}</span></div>
+      </div>
+    </div>`).join('');
+
+  return `
+    <div class="kpi-grid">
+      <div class="kpi o"><div class="kpi-head"><div class="kpi-ico">⏳</div></div>
+        <div class="kpi-label">در انتظار بررسی</div><div class="kpi-value">${pending.length}</div></div>
+      <div class="kpi g"><div class="kpi-head"><div class="kpi-ico">✅</div></div>
+        <div class="kpi-label">تأیید شده امروز</div><div class="kpi-value">12</div></div>
+      <div class="kpi"><div class="kpi-head"><div class="kpi-ico">↩️</div></div>
+        <div class="kpi-label">بازگشت با اصلاحیه</div><div class="kpi-value">2</div></div>
+      <div class="kpi p"><div class="kpi-head"><div class="kpi-ico">⏱️</div></div>
+        <div class="kpi-label">میانگین زمان بررسی</div><div class="kpi-value" style="font-size:18px">۴.۵ ساعت</div></div>
+    </div>
+
+    <div class="panel" style="margin-bottom:16px">
+      <div class="panel-head">
+        <h3>🛡️ صف پرونده‌های در انتظار بررسی</h3>
+        <button class="mini-btn gold" onclick="state.page='review';document.querySelector('[data-page=review]').click()">مشاهده همه →</button>
+      </div>
+      <div class="alert-feed">${items}</div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-head"><h3>📊 عملکرد هفته اخیر شما</h3></div>
+      <div class="chart-wrap"><canvas id="reviewerChart"></canvas></div>
+    </div>
+  `;
+}
+
+/* ---- Operator Dashboard (submission status) ---- */
+function renderOperatorDashboard(){
+  const mySubs=DATA.submissions.filter(s=>s.submitter==='آقای محمدی');
+  const stats={
+    total:mySubs.length,
+    pending:mySubs.filter(s=>s.status==='pending').length,
+    approved:mySubs.filter(s=>s.status==='approved').length,
+    rejected:mySubs.filter(s=>s.status==='rejected').length,
+  };
+
+  const recent=mySubs.slice(0,4).map(s=>{
+    const cls={pending:'pending',approved:'ok',rejected:'bad'}[s.status];
+    const lbl={pending:'در انتظار بررسی',approved:'تأیید شده',rejected:'بازگشت با اصلاحیه'}[s.status];
+    return `
+      <div class="alert-item ${s.status==='rejected'?'red':s.status==='approved'?'blue':'orange'}">
+        <div class="indicator"></div>
+        <div class="body">
+          <div class="title">${s.title}</div>
+          <div class="msg">${s.status==='approved'?'✅ تأیید شد توسط '+s.reviewedBy:
+            s.status==='rejected'?'↩️ '+s.reviewNote:'⏳ در صف بررسی'}</div>
+          <div class="meta"><span>🕐 ${s.date}</span>
+            <span class="tag ${cls}">${lbl}</span></div>
+        </div>
+      </div>`;
+  }).join('');
+
+  return `
+    <div class="kpi-grid">
+      <div class="kpi"><div class="kpi-head"><div class="kpi-ico">📤</div></div>
+        <div class="kpi-label">کل ارسالی‌ها</div><div class="kpi-value">${stats.total}</div></div>
+      <div class="kpi o"><div class="kpi-head"><div class="kpi-ico">⏳</div></div>
+        <div class="kpi-label">در انتظار بررسی</div><div class="kpi-value">${stats.pending}</div></div>
+      <div class="kpi g"><div class="kpi-head"><div class="kpi-ico">✅</div></div>
+        <div class="kpi-label">تأیید شده</div><div class="kpi-value">${stats.approved}</div></div>
+      <div class="kpi" style="--x:1"><div class="kpi-head"><div class="kpi-ico">↩️</div></div>
+        <div class="kpi-label">بازگشت با اصلاحیه</div><div class="kpi-value">${stats.rejected}</div></div>
+    </div>
+
+    <div class="panel" style="margin-bottom:16px">
+      <div class="panel-head">
+        <h3>📋 اقدامات سریع</h3>
+      </div>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px">
+        <button class="btn btn-primary" onclick="state.page='submit';document.querySelector('[data-page=submit]').click()" style="justify-content:center">✍️ ثبت داده جدید</button>
+        <button class="btn btn-ghost" onclick="state.page='my-submissions';document.querySelector('[data-page=my-submissions]').click()" style="justify-content:center">📤 مشاهده ارسالی‌های من</button>
+        <button class="btn btn-ghost" onclick="state.page='boards';document.querySelector('[data-page=boards]').click()" style="justify-content:center">🏅 هیئت من</button>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-head"><h3>📤 آخرین ارسالی‌های من</h3></div>
+      <div class="alert-feed">${recent||'<div class="empty"><div class="ico">📭</div><p>هنوز ارسالی ندارید</p></div>'}</div>
+    </div>
+  `;
+}
+
+function initDashboard(){
+  if(state.role==='admin'){
+    const c1=$('#medalChart');
+    if(c1){
+      const grad=c1.getContext('2d').createLinearGradient(0,0,0,270);
+      grad.addColorStop(0,'rgba(0,229,255,.35)');grad.addColorStop(1,'rgba(0,229,255,0)');
+      state.charts.medal=new Chart(c1,{
+        type:'line',
+        data:{labels:DATA.months,datasets:[{
+          data:DATA.medalsData,borderColor:'#00e5ff',backgroundColor:grad,
+          fill:true,tension:.4,pointRadius:5,pointBackgroundColor:'#00e5ff',
+          pointBorderColor:'#0a1220',pointBorderWidth:2,borderWidth:3
+        }]},
+        options:{responsive:true,maintainAspectRatio:false,
+          plugins:{legend:{display:false},tooltip:{
+            backgroundColor:'#0a1220',borderColor:'#00e5ff',borderWidth:1,
+            titleColor:'#e8f0ff',bodyColor:'#b8c7e0',padding:12,cornerRadius:10,
+            titleFont:{family:'Vazirmatn',size:12},bodyFont:{family:'Vazirmatn',size:12},
+            callbacks:{label:c=>` ${fmt(c.parsed.y)} مدال`}}},
+          scales:{y:{beginAtZero:true,grid:{color:'rgba(31,52,87,.5)'},
+            ticks:{color:'#7089b0',font:{family:'Vazirmatn',size:11}}},
+            x:{grid:{display:false},ticks:{color:'#7089b0',font:{family:'Vazirmatn',size:11}}}}
+        }
+      });
+    }
+    const c2=$('#boardChart');
+    if(c2){
+      state.charts.board=new Chart(c2,{
+        type:'bar',
+        data:{labels:DATA.boardChart.labels,datasets:[{
+          data:DATA.boardChart.data,backgroundColor:'#00e5ff',borderRadius:8
+        }]},
+        options:{responsive:true,maintainAspectRatio:false,
+          plugins:{legend:{display:false},tooltip:{
+            backgroundColor:'#0a1220',borderColor:'#00e5ff',borderWidth:1,
+            titleColor:'#e8f0ff',bodyColor:'#b8c7e0',padding:12,cornerRadius:10,
+            titleFont:{family:'Vazirmatn',size:12},bodyFont:{family:'Vazirmatn',size:12}}},
+          scales:{y:{beginAtZero:true,grid:{color:'rgba(31,52,87,.5)'},
+            ticks:{color:'#7089b0',font:{family:'Vazirmatn',size:11}}},
+            x:{grid:{display:false},ticks:{color:'#7089b0',font:{family:'Vazirmatn',size:11}}}}
+        }
+      });
+    }
+  } else if(state.role==='reviewer'){
+    const c=$('#reviewerChart');
+    if(c){
+      state.charts.reviewer=new Chart(c,{
+        type:'bar',
+        data:{labels:['شنبه','یکشنبه','دوشنبه','سه‌شنبه','چهارشنبه','پنجشنبه','جمعه'],
+          datasets:[
+            {label:'تأیید شده',data:[5,8,6,9,7,4,2],backgroundColor:'#00ffaa',borderRadius:6},
+            {label:'بازگشت',data:[1,0,1,2,0,1,0],backgroundColor:'#ff3b6b',borderRadius:6},
+          ]},
+        options:{responsive:true,maintainAspectRatio:false,
+          plugins:{legend:{labels:{color:'#b8c7e0',font:{family:'Vazirmatn',size:11},boxWidth:12,padding:14}}},
+          scales:{y:{beginAtZero:true,grid:{color:'rgba(31,52,87,.5)'},
+            ticks:{color:'#7089b0',font:{family:'Vazirmatn',size:11}}},
+            x:{grid:{display:false},ticks:{color:'#7089b0',font:{family:'Vazirmatn',size:11}}}}
+        }
+      });
+    }
+  }
+}
+
+/* ============================================================
+   SUBMIT PAGE (Operator only)
+============================================================ */
+function renderSubmit(){
+  return `
+    <div class="stepper">
+      <div class="step active"><div class="step-num">۱</div><div class="step-label">نوع داده</div></div>
+      <div class="step"><div class="step-num">۲</div><div class="step-label">اطلاعات پایه</div></div>
+      <div class="step"><div class="step-num">۳</div><div class="step-label">جزئیات</div></div>
+      <div class="step"><div class="step-num">۴</div><div class="step-label">ارسال</div></div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-head"><h3>✍️ ثبت داده جدید برای بررسی اداره کل</h3></div>
+      <form id="submitForm">
+        <div class="form-grid">
+          <div class="form-field full">
+            <label>نوع داده‌ای که ثبت می‌کنید *</label>
+            <select name="type" required>
+              <option value="">-- انتخاب کنید --</option>
+              <option value="board_data">آمار ماهانه هیئت ورزشی</option>
+              <option value="club_license">درخواست مجوز باشگاه</option>
+              <option value="event">نتایج مسابقات و مدال‌ها</option>
+              <option value="facility">اطلاعات اماکن ورزشی</option>
+            </select>
+          </div>
+          <div class="form-field">
+            <label>نام هیئت / باشگاه *</label>
+            <input type="text" name="entity" value="${state.user.board||''}" required>
+          </div>
+          <div class="form-field">
+            <label>شهرستان *</label>
+            <select name="city" required>
+              <option ${state.user.city==='مرکزی'?'selected':''}>مرکزی</option>
+              <option>شمال</option><option>جنوب</option><option>شرق</option><option>غرب</option>
+            </select>
+          </div>
+          <div class="form-field">
+            <label>تعداد ورزشکاران</label>
+            <input type="number" name="athletes" placeholder="مثلاً 1200" min="0">
+          </div>
+          <div class="form-field">
+            <label>رویدادهای برگزارشده</label>
+            <input type="number" name="events" placeholder="مثلاً 15" min="0">
+          </div>
+          <div class="form-field">
+            <label>مدال‌های کسب‌شده</label>
+            <input type="number" name="medals" placeholder="مثلاً 8" min="0">
+          </div>
+          <div class="form-field">
+            <label>تاریخ</label>
+            <input type="text" name="date" value="1403/09/12" readonly>
+          </div>
+          <div class="form-field full">
+            <label>توضیحات (اختیاری)</label>
+            <textarea name="note" placeholder="توضیحات تکمیلی..."></textarea>
+          </div>
+        </div>
+        <div class="form-actions">
+          <button type="submit" class="btn btn-primary">📤 ارسال برای بررسی</button>
+          <button type="reset" class="btn btn-ghost">↻ پاک کردن</button>
+        </div>
+      </form>
+    </div>
+  `;
+}
+
+function bindSubmit(){
+  $('#submitForm').addEventListener('submit',e=>{
+    e.preventDefault();
+    const fd=new FormData(e.target);
+    const type=fd.get('type');
+    if(!type){toast('نوع داده را انتخاب کنید','err');return;}
+    // Create new submission
+    const newSub={
+      id:Date.now(),
+      type,
+      title:`ثبت ${type==='board_data'?'آمار ماهانه':type==='club_license'?'مجوز باشگاه':type==='event'?'نتیجه مسابقه':'اطلاعات مکان'} - ${fd.get('entity')}`,
+      submitter:state.user.name,
+      city:fd.get('city'),
+      date:fd.get('date'),
+      status:'pending',
+      priority:'normal',
+      payload:{
+        athletes:Number(fd.get('athletes'))||0,
+        events:Number(fd.get('events'))||0,
+        medals:Number(fd.get('medals'))||0,
+        note:fd.get('note'),
+      },
+    };
+    DATA.submissions.unshift(newSub);
+    toast('✅ داده با موفقیت ارسال شد — در صف بررسی اداره کل','success');
+    // Redirect to my-submissions
+    setTimeout(()=>{
+      state.page='my-submissions';
+      $$('.nav-item').forEach(x=>x.classList.toggle('active',x.dataset.page==='my-submissions'));
+      render('my-submissions');
+    },1200);
+  });
+}
+
+/* ============================================================
+   MY SUBMISSIONS (Operator)
+============================================================ */
+function renderMySubmissions(){
+  const mySubs=DATA.submissions.filter(s=>s.submitter===state.user.name);
+  const rows=mySubs.map(s=>{
+    const cls={pending:'pending',approved:'ok',rejected:'bad'}[s.status];
+    const lbl={pending:'در انتظار بررسی',approved:'تأیید شده',rejected:'بازگشت با اصلاحیه'}[s.status];
+    return `
+      <tr>
+        <td><b>${s.title}</b></td>
+        <td>${s.date}</td>
+        <td><span class="tag ${cls}">${lbl}</span></td>
+        <td>${s.reviewedBy||'—'}</td>
+        <td>
+          <div class="row-actions">
+            <button class="act-btn" onclick="viewSubmission(${s.id})">👁</button>
+          </div>
+        </td>
+      </tr>`;
+  }).join('');
+
+  return `
+    <div class="panel">
+      <div class="panel-head">
+        <h3>📤 ارسالی‌های من</h3>
+        <small>${mySubs.length} مورد</small>
+      </div>
+      ${mySubs.length?`
+        <div class="tbl-wrap">
+          <table>
+            <thead><tr><th>عنوان</th><th>تاریخ</th><th>وضعیت</th><th>بررسی‌کننده</th><th></th></tr></thead>
+            <tbody>${rows}</tbody>
+          </table>
+        </div>
+      `:`<div class="empty"><div class="ico">📭</div><p>هنوز ارسالی ندارید</p>
+          <button class="btn btn-primary" style="margin-top:14px" onclick="state.page='submit';document.querySelector('[data-page=submit]').click()">✍️ ثبت داده جدید</button>
+        </div>`}
+    </div>
+  `;
+}
+
+/* ============================================================
+   REVIEW PAGE (Reviewer)
+============================================================ */
+function renderReview(){
+  const filt=state.submissionFilter;
+  const filtered=filt==='all'?DATA.submissions:DATA.submissions.filter(s=>s.status===filt);
+  const tabs=[
+    {id:'all',label:'همه',count:DATA.submissions.length},
+    {id:'pending',label:'در انتظار',count:DATA.submissions.filter(s=>s.status==='pending').length},
+    {id:'approved',label:'تأیید شده',count:DATA.submissions.filter(s=>s.status==='approved').length},
+    {id:'rejected',label:'بازگشتی',count:DATA.submissions.filter(s=>s.status==='rejected').length},
+  ];
+
+  const rows=filtered.map(s=>{
+    const cls={pending:'pending',approved:'ok',rejected:'bad'}[s.status];
+    const lbl={pending:'در انتظار بررسی',approved:'تأیید شده',rejected:'بازگشت'}[s.status];
+    return `
+      <tr>
+        <td><b>${s.title}</b></td>
+        <td>${s.submitter}</td>
+        <td>${s.city}</td>
+        <td>${s.date}</td>
+        <td><span class="tag ${cls}">${lbl}</span></td>
+        <td><span class="tag ${s.priority==='high'?'bad':'warn'}">${s.priority==='high'?'فوری':'عادی'}</span></td>
+        <td>
+          <div class="row-actions">
+            <button class="act-btn" onclick="openReview(${s.id})">👁</button>
+            ${s.status==='pending'?`
+              <button class="act-btn" style="background:rgba(0,255,170,.15);border-color:var(--mint)" onclick="approveSubmission(${s.id})">✓</button>
+              <button class="act-btn" style="background:rgba(255,59,107,.15);border-color:var(--crimson)" onclick="rejectSubmission(${s.id})">✕</button>
+            `:''}
+          </div>
+        </td>
+      </tr>`;
+  }).join('');
+
+  return `
+    <div class="tabs">
+      ${tabs.map(t=>`
+        <div class="tab ${filt===t.id?'active':''}" data-filter="${t.id}">
+          ${t.label} <span class="cnt">(${t.count})</span>
+        </div>
+      `).join('')}
+    </div>
+    <div class="panel">
+      <div class="panel-head">
+        <h3>🛡️ صف بررسی پرونده‌ها</h3>
+        <small>${filtered.length} مورد</small>
+      </div>
+      ${filtered.length?`
+        <div class="tbl-wrap">
+          <table>
+            <thead><tr><th>عنوان</th><th>ارسال‌کننده</th><th>شهرستان</th><th>تاریخ</th><th>وضعیت</th><th>اولویت</th><th></th></tr></thead>
+            <tbody>${rows}</tbody>
+          </table>
+        </div>
+      `:`<div class="empty"><div class="ico">✅</div><p>پرونده‌ای در این وضعیت وجود ندارد</p></div>`}
+    </div>
+  `;
+}
+
+function bindReview(){
+  $$('.tab[data-filter]').forEach(t=>{
+    t.addEventListener('click',()=>{
+      state.submissionFilter=t.dataset.filter;
+      render('review');
+    });
+  });
+}
+
+/* ---- Review actions ---- */
+window.openReview=(id)=>{
+  const s=DATA.submissions.find(x=>x.id===id);
+  if(!s)return;
+  const payloadHtml=Object.entries(s.payload||{}).filter(([,v])=>v).map(([k,v])=>`
+    <div class="modal-row"><span>${k==='athletes'?'ورزشکاران':k==='events'?'رویدادها':k==='medals'?'مدال‌ها':k==='type'?'نوع':'توضیحات'}</span>
+      <span>${typeof v==='number'?fmt(v):v}</span></div>
+  `).join('');
+  openModal(`
+    <h3>👁 ${s.title}</h3>
+    <div class="modal-row"><span>شناسه پرونده</span><span>#${s.id}</span></div>
+    <div class="modal-row"><span>ارسال‌کننده</span><span>${s.submitter}</span></div>
+    <div class="modal-row"><span>شهرستان</span><span>${s.city}</span></div>
+    <div class="modal-row"><span>تاریخ ارسال</span><span>${s.date}</span></div>
+    <div class="modal-row"><span>نوع داده</span><span>${s.type}</span></div>
+    ${payloadHtml}
+    ${s.reviewedBy?`<div class="modal-row"><span>بررسی‌کننده</span><span>${s.reviewedBy}</span></div>`:''}
+    ${s.reviewNote?`<div class="modal-row"><span>توضیح بازگشت</span><span>${s.reviewNote}</span></div>`:''}
+    <button class="modal-close" onclick="closeModal()">بستن</button>
+  `);
+};
+
+window.approveSubmission=(id)=>{
+  const s=DATA.submissions.find(x=>x.id===id);
+  if(!s)return;
+  if(!can('approve_submission')){toast('دسترسی ندارید','err');return;}
+  s.status='approved';
+  s.reviewedBy=state.user.name;
+  toast('✅ پرونده تأیید شد و به مدیر کل اعلام گردید','success');
+  render('review');
+};
+
+window.rejectSubmission=(id)=>{
+  const s=DATA.submissions.find(x=>x.id===id);
+  if(!s)return;
+  if(!can('reject_submission')){toast('دسترسی ندارید','err');return;}
+  openModal(`
+    <h3>↩️ بازگشت پرونده با اصلاحیه</h3>
+    <div class="form-field">
+      <label>دلیل بازگشت *</label>
+      <textarea id="rejectReason" placeholder="مثلاً: آمار با سامانه بیمه مطابقت ندارد..." required></textarea>
+    </div>
+    <div class="form-actions">
+      <button class="btn btn-danger" onclick="confirmReject(${id})">↩️ بازگشت پرونده</button>
+      <button class="btn btn-ghost" onclick="closeModal()">انصراف</button>
+    </div>
+  `);
+};
+
+window.confirmReject=(id)=>{
+  const reason=$('#rejectReason')?.value.trim();
+  if(!reason){toast('دلیل بازگشت را وارد کنید','err');return;}
+  const s=DATA.submissions.find(x=>x.id===id);
+  s.status='rejected';
+  s.reviewedBy=state.user.name;
+  s.reviewNote=reason;
+  closeModal();
+  toast('↩️ پرونده با اصلاحیه بازگشت داده شد','success');
+  render('review');
+};
+
+/* ============================================================
+   ALERTS PAGE
+============================================================ */
+function renderAlerts(){
+  const items=DATA.alerts.map(a=>`
+    <div class="alert-item ${a.type}" style="padding:14px">
+      <div class="indicator"></div>
+      <div class="body">
+        <div class="title" style="font-size:13px">${a.title}</div>
+        <div class="msg" style="font-size:12px">${a.msg}</div>
+        <div class="meta"><span>🏷️ ${a.source}</span><span>🕐 ${a.time}</span></div>
+      </div>
+    </div>`).join('');
+  return `
+    <div class="panel">
+      <div class="panel-head"><h3>📋 لیست کامل هشدارها</h3><small>${DATA.alerts.length} مورد</small></div>
+      <div class="alert-feed">${items}</div>
+    </div>`;
+}
+
+/* ============================================================
+   BOARDS
+============================================================ */
+function renderBoards(){
+  // Operator sees only own city/board
+  let boards=DATA.boards;
+  if(state.role==='operator'){
+    boards=boards.filter(b=>b.name===state.user.board||b.city===state.user.city);
+  }
+  const rows=boards.map((b,i)=>`
+    <tr>
+      <td><b>${b.name}</b></td>
+      <td>${b.city}</td>
+      <td style="font-variant-numeric:tabular-nums">${fmt(b.athletes)}</td>
+      <td>${b.events}</td>
+      <td style="font-weight:700;color:var(--gold)">${b.medal}</td>
+      <td><span class="tag ${b.status}">${b.status==='ok'?'فعال':b.status==='warn'?'اخطار':'غیرفعال'}</span></td>
+      <td style="color:var(--muted);font-size:11.5px">${b.lastUpdate}</td>
+    </tr>
+  `).join('');
+
+  const roleNote=state.role==='operator'
+    ?`<small style="color:var(--gold)">🔒 فقط هیئت و شهرستان شما نمایش داده می‌شود</small>`
+    :`<small>${boards.length} هیئت</small>`;
+
+  return `
+    <div class="panel">
+      <div class="panel-head">
+        <h3>🏅 هیئت‌های ورزشی</h3>
+        ${roleNote}
+      </div>
+      <div class="tbl-wrap">
+        <table>
+          <thead><tr><th>نام هیئت</th><th>شهرستان</th><th>ورزشکاران</th><th>رویدادها</th><th>مدال</th><th>وضعیت</th><th>آخرین بروزرسانی</th></tr></thead>
+          <tbody>${rows}</tbody>
+        </table>
+      </div>
+    </div>
+  `;
+}
+
+function bindBoards(){}
+
+/* ============================================================
+   CLUBS
+============================================================ */
+function renderClubs(){
+  const rows=DATA.clubs.map(c=>`
+    <tr>
+      <td><b>${c.name}</b></td>
+      <td>${c.city}</td>
+      <td><span class="tag info">${c.type}</span></td>
+      <td style="font-variant-numeric:tabular-nums">${fmt(c.members)}</td>
+      <td>${c.license}</td>
+      <td><span class="tag ${c.status}">${c.status==='ok'?'معتبر':c.status==='warn'?'نزدیک انقضا':'منقضی'}</span></td>
+    </tr>`).join('');
+  return `
+    <div class="panel">
+      <div class="panel-head"><h3>🏢 باشگاه‌ها و مجوزها</h3><small>${DATA.clubs.length} باشگاه</small></div>
+      <div class="tbl-wrap">
+        <table>
+          <thead><tr><th>نام باشگاه</th><th>شهرستان</th><th>نوع</th><th>اعضا</th><th>تاریخ مجوز</th><th>وضعیت</th></tr></thead>
+          <tbody>${rows}</tbody>
+        </table>
+      </div>
+    </div>
+  `;
+}
+
+/* ============================================================
+   CHAMPIONS
+============================================================ */
+function renderChampions(){
+  return `
+    <div class="kpi-grid">
+      <div class="kpi o"><div class="kpi-head"><div class="kpi-ico">🥇</div><span class="kpi-trend up">▲ +6</span></div>
+        <div class="kpi-label">مدال طلا</div><div class="kpi-value">42</div></div>
+      <div class="kpi g"><div class="kpi-head"><div class="kpi-ico">🥈</div><span class="kpi-trend up">▲ +4</span></div>
+        <div class="kpi-label">مدال نقره</div><div class="kpi-value">38</div></div>
+      <div class="kpi"><div class="kpi-head"><div class="kpi-ico">🥉</div><span class="kpi-trend up">▲ +5</span></div>
+        <div class="kpi-label">مدال برنز</div><div class="kpi-value">47</div></div>
+      <div class="kpi p"><div class="kpi-head"><div class="kpi-ico">🇮🇷</div><span class="kpi-trend up">▲ +3</span></div>
+        <div class="kpi-label">ورزشکار تیم ملی</div><div class="kpi-value">28</div></div>
+    </div>
+    <div class="panel">
+      <div class="panel-head"><h3>📊 مدال‌ها به تفکیک نوع</h3><small>۸ ماه اخیر</small></div>
+      <div class="chart-wrap"><canvas id="champChart"></canvas></div>
+    </div>
+  `;
+}
+
+function initChampions(){
+  const c=$('#champChart');
+  if(!c)return;
+  state.charts.champ=new Chart(c,{
+    type:'bar',
+    data:{labels:DATA.months,datasets:[
+      {label:'طلا',data:[5,7,6,9,8,10,9,7],backgroundColor:'#ffcb47',borderRadius:6},
+      {label:'نقره',data:[4,6,5,8,7,9,8,6],backgroundColor:'#a78bfa',borderRadius:6},
+      {label:'برنز',data:[3,5,4,7,6,8,7,5],backgroundColor:'#00e5ff',borderRadius:6},
+    ]},
+    options:{responsive:true,maintainAspectRatio:false,
+      plugins:{legend:{labels:{color:'#b8c7e0',font:{family:'Vazirmatn',size:11},boxWidth:12,padding:14}},
+        tooltip:{backgroundColor:'#0a1220',borderColor:'#00e5ff',borderWidth:1,
+          titleColor:'#e8f0ff',bodyColor:'#b8c7e0',padding:12,cornerRadius:10,
+          titleFont:{family:'Vazirmatn',size:12},bodyFont:{family:'Vazirmatn',size:12}}},
+      scales:{y:{beginAtZero:true,stacked:true,grid:{color:'rgba(31,52,87,.5)'},
+        ticks:{color:'#7089b0',font:{family:'Vazirmatn',size:11}}},
+        x:{stacked:true,grid:{display:false},ticks:{color:'#7089b0',font:{family:'Vazirmatn',size:11}}}}
+    }
+  });
+}
+
+/* ============================================================
+   REPORTS
+============================================================ */
+function renderReports(){
+  const reports=[
+    {name:'گزارش ماهانه عملکرد هیئت‌ها',date:'1403/09/01',type:'ماهانه',status:'ok'},
+    {name:'گزارش فصلی ورزش قهرمانی',date:'1403/07/15',type:'فصلی',status:'ok'},
+    {name:'گزارش توزیع اماکن ورزشی',date:'1403/06/20',type:'موضوعی',status:'ok'},
+    {name:'گزارش وضعیت پروژه‌های عمرانی',date:'1403/09/10',type:'ماهانه',status:'warn'},
+  ];
+  const rows=reports.map(r=>`
+    <tr>
+      <td><b>${r.name}</b></td>
+      <td><span class="tag info">${r.type}</span></td>
+      <td>${r.date}</td>
+      <td><span class="tag ${r.status}">${r.status==='ok'?'آماده':'در حال تولید'}</span></td>
+      <td><div class="row-actions">
+        <button class="act-btn" onclick="toast('گزارش در حال دانلود...','success')">⬇</button>
+      </div></td>
+    </tr>`).join('');
+  return `
+    <div class="panel">
+      <div class="panel-head"><h3>📄 گزارش‌های سامانه</h3></div>
+      <div class="tbl-wrap">
+        <table>
+          <thead><tr><th>عنوان</th><th>نوع</th><th>تاریخ</th><th>وضعیت</th><th></th></tr></thead>
+          <tbody>${rows}</tbody>
+        </table>
+      </div>
+    </div>`;
+}
+
+/* ============================================================
+   ADMIN PANEL
+============================================================ */
+function renderAdmin(){
+  const users=DATA.users_list.map(u=>`
+    <tr>
+      <td><b>${u.name}</b></td>
+      <td>${u.role}</td>
+      <td><span class="tag info">${u.access}</span></td>
+      <td><span class="tag ${u.status}">${u.status==='ok'?'فعال':'غیرفعال'}</span></td>
+    </tr>`).join('');
+  return `
+    <div class="kpi-grid">
+      <div class="kpi"><div class="kpi-head"><div class="kpi-ico">👥</div></div>
+        <div class="kpi-label">کاربران فعال</div><div class="kpi-value">${DATA.users_list.length}</div></div>
+      <div class="kpi g"><div class="kpi-head"><div class="kpi-ico">🔐</div></div>
+        <div class="kpi-label">نقش‌های تعریف‌شده</div><div class="kpi-value">3</div></div>
+      <div class="kpi o"><div class="kpi-head"><div class="kpi-ico">⏱️</div></div>
+        <div class="kpi-label">آخرین بروزرسانی</div><div class="kpi-value" style="font-size:16px">۲ دقیقه پیش</div></div>
+      <div class="kpi p"><div class="kpi-head"><div class="kpi-ico">📡</div></div>
+        <div class="kpi-label">سامانه‌های متصل</div><div class="kpi-value" style="font-size:16px">۴ / ۴</div></div>
+    </div>
+    <div class="grid-2">
+      <div class="panel">
+        <div class="panel-head"><h3>👥 کاربران سامانه</h3></div>
+        <div class="tbl-wrap">
+          <table>
+            <thead><tr><th>نام</th><th>نقش</th><th>دسترسی</th><th>وضعیت</th></tr></thead>
+            <tbody>${users}</tbody>
+          </table>
+        </div>
+      </div>
+      <div class="panel">
+        <div class="panel-head"><h3>🔗 اتصال سامانه‌ها</h3></div>
+        <div class="alert-feed">
+          <div class="alert-item blue"><div class="indicator"></div>
+            <div class="body"><div class="title">سامانه مجوز باشگاه‌ها</div>
+            <div class="msg">متصل — ۲ دقیقه پیش</div></div></div>
+          <div class="alert-item blue"><div class="indicator"></div>
+            <div class="body"><div class="title">سامانه اماکن ورزشی</div>
+            <div class="msg">متصل — ۵ دقیقه پیش</div></div></div>
+          <div class="alert-item orange"><div class="indicator"></div>
+            <div class="body"><div class="title">سامانه مکاتبات</div>
+            <div class="msg">تأخیر — ۱ ساعت</div></div></div>
+          <div class="alert-item blue"><div class="indicator"></div>
+            <div class="body"><div class="title">داشبورد وزارت</div>
+            <div class="msg">متصل</div></div></div>
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+/* ============================================================
+   MODAL
+============================================================ */
+function openModal(html){
+  $('#modalContent').innerHTML=html;
+  $('#modalBg').classList.add('show');
+}
+window.closeModal=()=>$('#modalBg').classList.remove('show');
+$('#modalBg').addEventListener('click',e=>{
+  if(e.target.id==='modalBg')closeModal();
+});
+
+/* ============================================================
+   THEME & REFRESH
+============================================================ */
+$('#themeBtn').addEventListener('click',()=>{
+  state.theme=state.theme==='dark'?'light':'dark';
+  document.documentElement.dataset.theme=state.theme;
+  $('#themeBtn').textContent=state.theme==='dark'?'🌙':'☀️';
+  toast(state.theme==='dark'?'تم تاریک':'تم روشن','success');
+});
+$('#refreshBtn').addEventListener('click',()=>{
+  toast('بروزرسانی شد ✅','success');
+  render(state.page);
+});
+</script>
+</body>
+</html>
